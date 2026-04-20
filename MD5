@@ -1,4 +1,4 @@
-5f69d19becad4e9eb1f6f66194962f05 *DESCRIPTION
+a826b50d42e6c0182170786e20395b93 *DESCRIPTION
 9a104e31c37494f730b1db894f98f5dd *NAMESPACE
 8370e7cae3448c3f087cff75a094a89e *R/add_new_media.R
 779245ca45efe40e525b65d804fb4f9b *R/aggregate.R
@@ -6,7 +6,7 @@
 fe4d269a7e8ca03dd28ffc86857f6732 *R/check.R
 4a0274146aa6cb586775ce2ade2a5b96 *R/config.R
 dcbecd7c011505c2e2523de6957b8bdc *R/dataviz.R
-90b56077432c7e3db40aaa37be907b89 *R/fs.R
+2480cee27c4fa2584731c040d3fce0ed *R/fs.R
 0076ff127620ac215eafa03f5c612060 *R/geo-tagging.R
 271d858f292b4c38c3deee93e3cadd84 *R/globals.R
 42af583565fcd58dd8b74089fc0e9e43 *R/paths.R
@@ -45,7 +45,7 @@ b1b88019f93cc92bd4828fee796935d6 *inst/extdata/languages.xlsx
 90e673dc49c35fb80e60924853145559 *inst/java/ecdc-episomer-bundle_2.13-1.0.jar
 ac568365cf045383d6b460e70f2118fe *inst/rmarkdown/dashboard.Rmd
 162f972a72fc393eb407953da664afed *java/README
-a11b5a64faa049041d8e1e5f91f775aa *java/ecdc-episomer-bundle_2.13-1.0-source.zip
+1f55b95664ecc5224ab8681510262233 *java/ecdc-episomer-bundle_2.13-1.0-source.zip
 80d6a34583cdd3f51e24bc75d975ed8a *man/add_new_social_media.Rd
 7b24989511628e61acf9123e930170ca *man/bluesky_check_token_validity.Rd
 90902c6cfbf7ee1e2af01142d7425207 *man/bluesky_create_session.Rd
@@ -67,7 +67,7 @@ e3e9425ffda11f8bb9869b9e9cc06bd1 *man/create_topchart.Rd
 32bc27e906f9c7ad4c8fc9921058fb71 *man/download_dependencies.Rd
 2b0988d9bcc676382f9a925bc88835c2 *man/ears_t_reweighted.Rd
 a0985cafc52bd3d2c8a64451678674e1 *man/episomer_app.Rd
-6b704af5a67e18115e398a7f7ccccda0 *man/fs_loop.Rd
+b33943f452881369561fbabd168ec83c *man/fs_loop.Rd
 e1811b07d17dfd8d84fde86b60e802d1 *man/generate_alerts.Rd
 d02b27f5d940f084c700f6b15895bfe9 *man/geolocate_text.Rd
 6e2bc2a7114853ca1c9b519baa048f08 *man/get_aggregates.Rd
