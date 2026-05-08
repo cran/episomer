@@ -1,4 +1,4 @@
-a826b50d42e6c0182170786e20395b93 *DESCRIPTION
+b067087aa0ec9ba461e8064e3bf637b1 *DESCRIPTION
 9a104e31c37494f730b1db894f98f5dd *NAMESPACE
 8370e7cae3448c3f087cff75a094a89e *R/add_new_media.R
 779245ca45efe40e525b65d804fb4f9b *R/aggregate.R
@@ -10,7 +10,7 @@ dcbecd7c011505c2e2523de6957b8bdc *R/dataviz.R
 0076ff127620ac215eafa03f5c612060 *R/geo-tagging.R
 271d858f292b4c38c3deee93e3cadd84 *R/globals.R
 42af583565fcd58dd8b74089fc0e9e43 *R/paths.R
-ce907c650c4934e4d5e3fa077b5eae65 *R/plans.R
+c83d8a604d6bb2ba47006db278ffa765 *R/plans.R
 24f101d8844eb10f6f2959c58a46358f *R/scheduler.R
 bc79b740ef65bfd4c2291b830354a666 *R/search.R
 9b555044794f27708360d5a9901b8136 *R/shiny-app-dataviz-dashboard_funs.R
@@ -45,7 +45,7 @@ b1b88019f93cc92bd4828fee796935d6 *inst/extdata/languages.xlsx
 90e673dc49c35fb80e60924853145559 *inst/java/ecdc-episomer-bundle_2.13-1.0.jar
 ac568365cf045383d6b460e70f2118fe *inst/rmarkdown/dashboard.Rmd
 162f972a72fc393eb407953da664afed *java/README
-1f55b95664ecc5224ab8681510262233 *java/ecdc-episomer-bundle_2.13-1.0-source.zip
+71ec37b7f762a4e44d10ece3f1f7124c *java/ecdc-episomer-bundle_2.13-1.0-source.zip
 80d6a34583cdd3f51e24bc75d975ed8a *man/add_new_social_media.Rd
 7b24989511628e61acf9123e930170ca *man/bluesky_check_token_validity.Rd
 90902c6cfbf7ee1e2af01142d7425207 *man/bluesky_create_session.Rd
