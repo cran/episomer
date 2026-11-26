@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="European Centre for Disease Prevention and Control (ECDC)" />
+
+
+<title>episomer: containers and multi-machine deployment</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">episomer: containers and multi-machine
+deployment</h1>
+<h4 class="author">European Centre for Disease Prevention and Control
+(ECDC)</h4>
+
+
+
+<p>This document assumes a reader who administers the machines
+<code>{episomer}</code> runs on: someone comfortable with a terminal,
+with Docker or Kubernetes, and with environment variables.</p>
+<div id="running-episomer-in-containers" class="section level1">
+<h1>Running episomer in containers</h1>
+<p>A container deployment of <code>{episomer}</code> is described by
+three files at the root of the source repository: a
+<code>Dockerfile</code>, which describes the image, a
+<code>compose.yml</code>, which describes the services to run, and a
+<code>Makefile</code>, which holds the shortcuts used to drive them.
+None of the three is in the installed R package — neither the CRAN
+version nor a <code>.tar.gz</code> of the package contains them — and
+there is no ready-made image to pull, so a container deployment starts
+by cloning the sources and building an image from them.</p>
+<div id="what-the-image-contains" class="section level2">
+<h2>What the image contains</h2>
+<p>The <code>Dockerfile</code> builds in three stages:</p>
+<ul>
+<li><strong>base</strong> — a <code>rocker/r-base</code> image with the
+runtime prerequisites already installed: a Java 21 runtime, the system
+libraries the R dependencies need, and the LaTeX and pandoc installation
+the dashboard uses to export PDF and Markdown reports. A reader of the
+<em>Prerequisites</em> section of the main user documentation will
+recognise the list; in a container it is already done for you.</li>
+<li><strong>build</strong> — adds the Java JDK and sbt, compiles the
+Scala code into the JAR that <code>{episomer}</code> embeds, installs
+the R dependencies and then <code>{episomer}</code> itself.</li>
+<li><strong>final</strong> — the base image plus the installed R
+library. It runs as an unprivileged user (uid 1000 by default,
+configurable with the <code>EPISOMER_USER</code> build argument).</li>
+</ul>
+<p>One image serves every role. Which service a container runs is
+decided at run time by the <code>EPISOMER_RUN</code> environment
+variable, which the entry point of the image reads. You do not normally
+set it yourself: <code>compose.yml</code> already gives each of its
+three services the right value. It is worth knowing about for two
+reasons — it is what makes three containers out of one image, and it is
+what you would set on a fourth service if you wanted to serve the Shiny
+app from a container too:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>EPISOMER_RUN</code></th>
+<th>What the container runs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FS</code></td>
+<td>the episomer database, after a silent <code>setup()</code> that
+downloads and prepares everything missing</td>
+</tr>
+<tr class="even">
+<td><code>SEARCH</code></td>
+<td>the post collection and processing loop</td>
+</tr>
+<tr class="odd">
+<td><code>DETECT</code></td>
+<td>the requirements and alert detection loop</td>
+</tr>
+<tr class="even">
+<td><code>APP</code></td>
+<td>the full Shiny app</td>
+</tr>
+<tr class="odd">
+<td><code>DASH</code></td>
+<td>the Shiny app, dashboard page only</td>
+</tr>
+<tr class="even">
+<td><code>ADMIN</code></td>
+<td>the Shiny app, admin pages only</td>
+</tr>
+</tbody>
+</table>
+<p>A container started without <code>EPISOMER_RUN</code> says so and
+sleeps, rather than guessing.</p>
+</div>
+<div id="configuring-episomer-through-the-environment" class="section level2">
+<h2>Configuring episomer through the environment</h2>
+<p>A container has no interactive console, so the setup wizard cannot
+ask anything. Everything it would ask is instead given through
+environment variables.</p>
+<div id="where-things-live" class="section level3">
+<h3>Where things live</h3>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>EPI_HOME</code></td>
+<td>the data directory inside the container, i.e. what you would pass to
+<code>setup(&quot;data_dir&quot;)</code>. In <code>compose.yml</code> it is
+<code>/episomer-data</code>, backed by a volume.</td>
+</tr>
+<tr class="even">
+<td><code>EPI_HOST</code></td>
+<td>the address of the episomer database, for every container that is
+not the database itself (<code>http://fs:8080</code> in
+<code>compose.yml</code>). See also <em>Running episomer on several
+machines</em>.</td>
+</tr>
+<tr class="odd">
+<td><code>EPISOMER_INSTANCE</code></td>
+<td>the name this container is known by in the logs and in the services
+status table. Always set it: a container host name is a random
+hexadecimal string.</td>
+</tr>
+<tr class="even">
+<td><code>EPISOMER_LOGS_TO_STDOUT</code></td>
+<td>set it to <code>TRUE</code> in a container. <code>{episomer}</code>
+writes one log file per service under
+<code>&lt;data directory&gt;/jobs</code> by default, which is the right
+shape for a machine an operator logs into and the wrong one for a
+container: <code>docker logs</code> and <code>kubectl logs</code> read
+the standard output of the container and nothing else, so with the
+default the logs exist and are unreachable.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="settings-episomer_option_" class="section level3">
+<h3>Settings: <code>EPISOMER_OPTION_*</code></h3>
+<p>Any setting of <code>properties.json</code> can be given through the
+environment by prefixing its name with <code>EPISOMER_OPTION_</code> and
+writing it in upper case. For instance
+<code>EPISOMER_OPTION_RUNNER_TTL_SEARCH=600</code> sets the
+<code>runner_ttl_search</code> property, and
+<code>EPISOMER_OPTION_SM_ACTIVATED_MASTODON=TRUE</code> activates
+Mastodon.</p>
+<p>Two things are worth knowing:</p>
+<ul>
+<li><strong>the precedence is defaults &lt; <code>properties.json</code>
+&lt; <code>EPISOMER_OPTION_*</code>.</strong> An environment variable
+that is set always wins over the value stored in
+<code>properties.json</code>, including on an existing data directory:
+change the manifest (compose, Kubernetes) and restart. Properties
+without a matching variable keep their stored value. Note that a setting
+fixed by the environment cannot be changed durably from the Shiny app or
+<code>setup()</code>: the variable wins again at the next start.</li>
+<li><strong>values are typed and checked at startup.</strong> A property
+whose default is a number must be given a number, one whose default is a
+boolean must be given a boolean (<code>TRUE</code>/<code>FALSE</code>,
+or <code>1</code>/<code>0</code>). An unusable value stops the container
+immediately, with a message naming the variable, rather than being
+discovered hours later in the middle of a loop.</li>
+</ul>
+<p>The social media of the deployment are set the same way, which is
+what replaces option 6 of the wizard:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>EPISOMER_OPTION_SM_ACTIVATED_BLUESKY</code></td>
+<td>whether posts are collected from Bluesky</td>
+</tr>
+<tr class="even">
+<td><code>EPISOMER_OPTION_SM_ALERTS_BLUESKY</code></td>
+<td>whether Bluesky posts contribute to alert detection</td>
+</tr>
+<tr class="odd">
+<td><code>EPISOMER_OPTION_SM_ACTIVATED_MASTODON</code></td>
+<td>whether posts are collected from Mastodon</td>
+</tr>
+<tr class="even">
+<td><code>EPISOMER_OPTION_SM_ALERTS_MASTODON</code></td>
+<td>whether Mastodon posts contribute to alert detection</td>
+</tr>
+<tr class="odd">
+<td><code>EPISOMER_OPTION_MASTODON_INSTANCES</code></td>
+<td>the Mastodon instances to collect from, separated by semicolons,
+e.g. <code>mastodon.social;mstdn.party</code></td>
+</tr>
+<tr class="even">
+<td><code>EPISOMER_OPTION_LOG_MAX_SIZE_MB</code></td>
+<td>size in MB above which a service log under <code>jobs/</code> is
+moved to <code>&lt;name&gt;.log.1</code> when the service starts
+(default 50, <code>0</code> disables)</td>
+</tr>
+<tr class="odd">
+<td><code>EPISOMER_OPTION_SNAPSHOT_LOG_LINES</code></td>
+<td>number of last lines of each log included in a snapshot (default
+100000, <code>0</code> = whole file)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="languages-episomer_languages" class="section level3">
+<h3>Languages: <code>EPISOMER_LANGUAGES</code></h3>
+<p>The languages of the deployment are set with a single variable, which
+replaces the language question of the setup wizard:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="va">EPISOMER_LANGUAGES</span><span class="op">=</span><span class="st">&quot;en;fr;pt;es&quot;</span></span></code></pre></div>
+<p>It is a list of language codes separated by semicolons, taken from
+the same list as the wizard and the Shiny app and matched without regard
+to case. Unlike the <code>EPISOMER_OPTION_*</code> settings it is
+applied <strong>at every start</strong>, including on an existing data
+directory, which is what lets you change the languages of a deployment
+that is already running:</p>
+<ul>
+<li><strong>an added language</strong> is downloaded at the next start
+(its word vectors are large), and is taken into account by the language
+model retraining;</li>
+<li><strong>a removed language</strong> has its local vector files
+deleted, so that the data directory does not quietly fill the volume.
+The posts already collected are not touched;</li>
+<li><strong>an unchanged list</strong> does nothing, so a container
+restarting with the same compose file does not trigger a
+retraining;</li>
+<li><strong>an unknown code, or an empty list,</strong> stops the
+container immediately with a message naming the variable.</li>
+</ul>
+<p>The variable is read by the <code>fs</code> service only, the one
+that runs the setup.</p>
+</div>
+<div id="credentials-episomer_secret_" class="section level3">
+<h3>Credentials: <code>EPISOMER_SECRET_*</code></h3>
+<p>Credentials never go into <code>properties.json</code>; they are kept
+in an encrypted keyring, and in a container that keyring is a
+password-protected file inside the data directory. Two kinds of
+variables feed it:</p>
+<ul>
+<li><code>EPISOMER_KR_PASSWORD</code>, the password that unlocks the
+keyring, or <code>EPISOMER_KR_PASSWORD_FILE</code>, the path of a file
+whose first line is that password. Without one of the two, a
+non-interactive <code>{episomer}</code> cannot open its keyring and
+stops with a message saying so.</li>
+<li>one <code>EPISOMER_SECRET_&lt;NAME&gt;</code> per credential, or
+<code>EPISOMER_SECRET_&lt;NAME&gt;_FILE</code> pointing at a file that
+contains it. The <code>_FILE</code> form is the one to use: it is what
+Docker secrets and Kubernetes secret mounts provide, and it keeps the
+value out of the container’s environment, where
+<code>docker inspect</code> would show it.</li>
+</ul>
+<p>The names follow the social media:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Credential</th>
+<th>Variable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bluesky user</td>
+<td><code>EPISOMER_SECRET_BLUESKY_USER</code></td>
+</tr>
+<tr class="even">
+<td>Bluesky password</td>
+<td><code>EPISOMER_SECRET_BLUESKY_PASSWORD</code></td>
+</tr>
+<tr class="odd">
+<td>Mastodon access token for one instance</td>
+<td><code>EPISOMER_SECRET_MASTODON_&lt;INSTANCE&gt;_TOKEN</code>, where
+<code>&lt;INSTANCE&gt;</code> is the instance domain in upper case with
+its dots replaced by underscores — <code>mstdn.party</code> becomes
+<code>EPISOMER_SECRET_MASTODON_MSTDN_PARTY_TOKEN</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="the-provided-docker-compose-deployment" class="section level2">
+<h2>The provided Docker Compose deployment</h2>
+<p><code>compose.yml</code> starts the three services of a working
+<code>{episomer}</code>:</p>
+<ul>
+<li><strong><code>fs</code></strong> — the episomer database. It is the
+only service that holds data: the data directory is mounted into it as a
+volume, and it publishes the database port. Before starting the database
+it runs the setup wizard silently
+(<code>setup(silent = TRUE, launch = FALSE)</code>), which downloads and
+prepares whatever is missing — Java dependencies, GeoNames, language
+models — and then starts the database. The first start of a fresh data
+directory is therefore long.</li>
+<li><strong><code>search</code></strong> — the post collection. It waits
+for <code>fs</code> to be healthy, talks to it over HTTP through
+<code>EPI_HOST</code>, and mounts only the <code>jobs</code>
+sub-directory. Its own health check asks <code>{episomer}</code> whether
+the social media authentication still works, so a container whose
+credentials have expired is reported as unhealthy rather than quietly
+collecting nothing.</li>
+<li><strong><code>detect</code></strong> — the requirements and alert
+detection pipeline, with the same shape.</li>
+</ul>
+<p><code>search</code> and <code>detect</code> are declared
+<code>restart: on-failure</code>, which is what makes a container that
+cannot claim its lease — see the next part — retry until the lease is
+free, instead of exiting for good.</p>
+<div id="starting-it" class="section level3">
+<h3>Starting it</h3>
+<p>Work from a clone of the <code>{episomer}</code> source repository.
+The whole clone is the build context: the image is built from the R
+sources and the Scala sources it contains, and the packaging step run
+inside it goes through the <code>Makefile</code>, which is why the three
+files have to travel together.</p>
+<p>Everything else is one file to write, named <code>.env</code>, next
+to <code>compose.yml</code>. Docker Compose reads it by itself; it
+carries both the values <code>compose.yml</code> interpolates and the
+credentials Compose hands to the containers as secrets.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># .env, next to compose.yml</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># Where the data directory lives on the host, and on which port the database is published</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="va">EPI_HOME</span><span class="op">=</span>/srv/episomer-data</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="va">EPISOMER_FS_PORT</span><span class="op">=</span>8080</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># The password protecting the episomer keyring inside the containers. Choose it once:</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co"># changing it later makes the credentials already stored unreadable.</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="va">EPISOMER_KR_PASSWORD</span><span class="op">=</span>...</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co"># Social media credentials, as the setup wizard would have asked for them</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="va">EPISOMER_SECRET_BLUESKY_USER</span><span class="op">=</span>...</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="va">EPISOMER_SECRET_BLUESKY_PASSWORD</span><span class="op">=</span>...</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co"># One token per Mastodon instance collected, only if Mastodon is activated</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="va">EPISOMER_SECRET_MASTODON_MASTODON_SOCIAL_TOKEN</span><span class="op">=</span>...</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="va">EPISOMER_SECRET_MASTODON_MSTDN_PARTY_TOKEN</span><span class="op">=</span>...</span></code></pre></div>
+<p>Then, from that directory:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">--build</span> <span class="at">-d</span>     <span class="co"># build the image if needed, then start fs, search and detect</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="ex">docker</span> compose ps                <span class="co"># what is running</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="ex">docker</span> compose logs <span class="at">-f</span> fs        <span class="co"># follow one service</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="ex">docker</span> compose down              <span class="co"># stop everything</span></span></code></pre></div>
+<p>The very first <code>up</code> is long: it compiles the Scala code
+and installs every R dependency into the image, and then the
+<code>fs</code> container runs the setup wizard silently and downloads
+GeoNames and the language models. Follow it with
+<code>docker compose logs -f fs</code>; <code>search</code> and
+<code>detect</code> wait for the database to report itself healthy
+before they start.</p>
+<p>The <code>Makefile</code> offers the same two operations as
+<code>make compose-up</code> and <code>make compose-down</code>. They do
+one thing more than the commands above: instead of reading the
+credentials from <code>.env</code>, they fetch them from a
+<code>pass</code> password store, under names such as
+<code>epitools/ecdc_bluesky_user</code>. It is the better option if you
+already keep your secrets in <code>pass</code>; if you do not, use
+<code>.env</code> and the plain <code>docker compose</code> commands
+above, which need nothing else installed.</p>
+</div>
+<div id="a-word-on-the-credentials" class="section level3">
+<h3>A word on the credentials</h3>
+<p><code>.env</code> is a plain text file. It is convenient, and it is
+what Compose expects, but it must be treated as a secret: keep it out of
+version control and restrict it to its owner
+(<code>chmod 600 .env</code>).</p>
+<p>Two alternatives avoid writing the credentials down at all. The
+variables can simply be exported in the shell that calls
+<code>docker compose</code>, which is what a CI system or an
+orchestrator’s secret store does naturally. Or the <code>secrets</code>
+section of <code>compose.yml</code> can be changed from
+<code>environment:</code> to <code>file:</code>, so that Compose reads
+each credential from a file you provide rather than from a variable. The
+containers see no difference either way: they only ever read
+<code>/run/secrets/...</code>.</p>
+<p>One last thing to keep consistent: the Mastodon instances appear in
+three places that must agree —
+<code>EPISOMER_OPTION_MASTODON_INSTANCES</code> in
+<code>compose.yml</code>, the matching
+<code>EPISOMER_SECRET_MASTODON_&lt;INSTANCE&gt;_TOKEN_FILE</code>
+entries next to it, and the values in <code>.env</code>. Collecting from
+a different instance means editing all three.</p>
+<p>Note that <code>compose.yml</code> starts no Shiny app: the three
+services above are what a server deployment needs, and the app is
+expected to be run where the analysts are. To serve it from a container
+as well, add a service using the same image with
+<code>EPISOMER_RUN</code> set to <code>APP</code>, <code>DASH</code> or
+<code>ADMIN</code>, <code>EPI_HOST</code> pointing at <code>fs</code>,
+and its port published.</p>
+</div>
+</div>
+<div id="two-addresses-not-one" class="section level2">
+<h2>Two addresses, not one</h2>
+<p>Two settings of <code>compose.yml</code> look redundant and are not,
+and a deployment that changes one without the other will not work:</p>
+<ul>
+<li><code>EPISOMER_OPTION_FS_URL</code> is the <em>interface the
+database binds</em>, not an address anything dials. It is a wildcard
+(<code>http://0.0.0.0</code>) because that is the one value that works
+unchanged under Docker and under Kubernetes, where a service name
+resolves to an address the container does not itself hold.</li>
+<li><code>EPISOMER_OPTION_FS_SETUP_HOST</code> and
+<code>EPISOMER_OPTION_FS_SETUP_PORT</code> are where the
+<em>temporary</em> database of the language model retraining binds. They
+are deliberately as narrow as possible — loopback, on a port that is
+neither published nor routed — because while that retraining runs, the
+collection and the alert detection must <strong>not</strong> find a
+database, or they would start working against untrained language
+models.</li>
+</ul>
+<p>Opposite requirements, hence opposite values.</p>
+</div>
+</div>
+<div id="running-episomer-on-several-machines" class="section level1">
+<h1>Running episomer on several machines</h1>
+<p>This section is about the case: <strong>one database, several
+machines</strong> — typically because the post collection has become too
+heavy for one host, or because you want a second machine ready to take
+over when the first one is stopped for maintenance.</p>
+<div id="the-shape-of-a-multi-machine-deployment" class="section level2">
+<h2>The shape of a multi-machine deployment</h2>
+<p>There is exactly <strong>one embedded database</strong> (the
+<code>fs</code> service). It owns the Lucene indexes on its local disk
+and it is the only process allowed to open them. Every other machine
+talks to it over HTTP and holds no data of its own:</p>
+<pre><code>                    +--------------------------------------+
+                    |  machine A        fs (the database)  |
+                    |  Lucene indexes, runners/, *.json    |
+                    +--------------------------------------+
+                       ^                ^               ^
+             HTTP      |                |               |     HTTP
+       +---------------+                |               +----------------+
+       |                                |                                |
++---------------+              +-----------------+             +------------------+
+| machine B     |              | machine C       |             | machine D        |
+| search loop   |              | search loop     |             | detect loop      |
+| (collection)  |              | (standby)       |             | (alerts)         |
++---------------+              +-----------------+             +------------------+</code></pre>
+<p>Point every machine at the same database by setting
+<code>EPI_HOST</code> (or the <code>fs_url</code> / <code>fs_port</code>
+properties) to the address of the machine running <code>fs</code>. A
+machine that is only a <code>search</code> or a <code>detect</code>
+worker needs no data folder of its own beyond a scratch directory:
+<code>jobs/</code> for its logs and a handful of small local files.</p>
+<blockquote>
+<p>The Shiny app is <strong>not</strong> a machine of that cluster. It
+reads and writes through the database like everything else, it never
+runs a collection loop, and several people may open it at the same
+time.</p>
+</blockquote>
+</div>
+<div id="one-runner-one-machine-at-a-time" class="section level2">
+<h2>One runner, one machine at a time</h2>
+<p>The problem a shared database creates is duplication. If two machines
+run the post collection for Bluesky, both ask the API for the same posts
+and both store them — the alerts would then be computed on doubled
+counts. <code>{episomer}</code> prevents this with <strong>runner
+leases</strong>.</p>
+<p>A <em>runner</em> is a unit of work that only one machine may perform
+at a given moment:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Runner</th>
+<th>Held by</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fs</code></td>
+<td><code>fs_loop()</code></td>
+<td>the embedded database</td>
+</tr>
+<tr class="even">
+<td><code>fs_mon</code></td>
+<td>the monitor started by <code>fs_loop()</code></td>
+<td>watches the database and beats for it</td>
+</tr>
+<tr class="odd">
+<td><code>search</code></td>
+<td><code>search_loop()</code></td>
+<td>the parent of the collection service</td>
+</tr>
+<tr class="even">
+<td><code>search.&lt;network&gt;</code></td>
+<td>one collection worker per social medium,
+e.g. <code>search.bluesky</code></td>
+<td>collects posts from that network</td>
+</tr>
+<tr class="odd">
+<td><code>detect</code></td>
+<td><code>detect_loop()</code></td>
+<td>the alerts pipeline</td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>lease</strong> is the right, granted for a limited time and
+renewable, to be one of those runners. It is one small JSON file per
+runner, stored on the database machine under <code>runners/</code>, and
+it works like a key left on a hook:</p>
+<ul>
+<li>a service that starts <strong>claims</strong> the lease of its
+runner — it writes its identity in the file;</li>
+<li>while it works it <strong>renews</strong> it regularly, which only
+updates the file’s modification time. This is the
+<em>heartbeat</em>;</li>
+<li>if the file has not been renewed for longer than its
+<strong>time-to-live (TTL)</strong>, the holder is presumed dead and
+another machine may take the runner over;</li>
+<li>a service that stops properly <strong>releases</strong> its lease,
+so the takeover is immediate rather than TTL-long;</li>
+<li>before every meaningful write — posting collected posts, saving
+<code>topics.json</code>, saving <code>tasks.json</code>, sending alert
+emails — a service <strong>checks that it still holds its
+lease</strong>, and exits cleanly if it does not.</li>
+</ul>
+<p>A machine that cannot claim a lease does not start that runner. It
+says so in its log, naming the machine that holds it:</p>
+<pre><code>Runner &#39;search.bluesky&#39; is already held by another instance (7f3a1c2e) running on host
+&#39;machine-B&#39; since 2026-08-28T09:14:02Z, last seen 12 seconds ago (lease TTL: 300 seconds).
+This instance will not start it.</code></pre>
+<p>The exclusivity is per <em>runner</em>, not per service, which is
+what allows two useful setups:</p>
+<ul>
+<li><strong>standby</strong> — machine C runs the same collection as
+machine B, fails to claim, and retries until machine B stops or
+disappears;</li>
+<li><strong>splitting the collection</strong> — in principle machine B
+collects Bluesky while machine C collects Mastodon, since
+<code>search.bluesky</code> and
+<code>search.mastodon.&lt;host&gt;</code> are two independent leases. Be
+aware that this is <em>not</em> usable as it stands:
+<code>search_loop()</code> also claims the parent <code>search</code>
+lease before starting its workers, so the second machine is refused
+before it reaches them. This is a known and deliberate limit of the
+current release.</li>
+</ul>
+</div>
+<div id="naming-your-machines-episomer_instance" class="section level2">
+<h2>Naming your machines: <code>EPISOMER_INSTANCE</code></h2>
+<p>Every message and every status line about the leases names the
+machine that holds them, so give each machine a name you will
+recognise:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="bu">export</span> <span class="va">EPISOMER_INSTANCE</span><span class="op">=</span><span class="st">&quot;machine-B&quot;</span></span></code></pre></div>
+<p>Without it <code>{episomer}</code> falls back on the host name, which
+inside a container is a random hexadecimal string. Two machines must not
+share a value — not because it would be unsafe (<code>{episomer}</code>
+requires a second, local proof before it declares a holder dead), but
+because you would not be able to tell them apart in the logs or in the
+status table.</p>
+<p>The name is <em>not</em> stored in the database: it describes the
+machine, not the deployment, and it is read again at every start.</p>
+</div>
+<div id="settings" class="section level2">
+<h2>Settings</h2>
+<p>Five properties tune the mechanism. They are stored in
+<code>properties.json</code>, which every machine reads, so they belong
+to the whole cluster. They are <strong>deliberately absent from the
+Shiny configuration page</strong>: a TTL mistyped there would break
+exclusivity for every machine at once, and these are deployment knobs
+rather than analysis settings. Set them in <code>properties.json</code>,
+or through the environment
+(<code>EPISOMER_OPTION_RUNNER_TTL_SEARCH=600</code> and so on; the
+environment wins over <code>properties.json</code>, see the section on
+<code>EPISOMER_OPTION_*</code> settings).</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Default</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>runner_heartbeat_span</code></td>
+<td>30 s</td>
+<td>time between two renewals</td>
+</tr>
+<tr class="even">
+<td><code>runner_ttl_fs</code></td>
+<td>120 s</td>
+<td>TTL of the <code>fs</code> and <code>fs_mon</code> leases</td>
+</tr>
+<tr class="odd">
+<td><code>runner_ttl_search</code></td>
+<td>300 s</td>
+<td>TTL of <code>search</code> and
+<code>search.&lt;network&gt;</code></td>
+</tr>
+<tr class="even">
+<td><code>runner_ttl_detect</code></td>
+<td>1800 s</td>
+<td>TTL of <code>detect</code></td>
+</tr>
+<tr class="odd">
+<td><code>runner_claim_guard</code></td>
+<td>5 s</td>
+<td>pause between claiming a lease and reading it back</td>
+</tr>
+</tbody>
+</table>
+<p>Two rules of thumb are worth keeping:</p>
+<ul>
+<li><strong>the TTL is your failover latency.</strong> A machine that
+disappears without releasing anything — a crash, a cut network,
+<code>docker kill</code> — is replaced one TTL later, never sooner.
+Lowering a TTL to speed that up is the classic mistake: it makes healthy
+but busy services look dead, and <em>that</em> produces the duplication
+the whole mechanism exists to prevent;</li>
+<li><strong>keep the heartbeat roughly ten times shorter than the
+shortest TTL.</strong> A few renewals lost in a row — a slow database, a
+network hiccup — must not be enough to expire a live lease.</li>
+</ul>
+<p><code>detect</code> has a much longer TTL than the others on purpose:
+one of its tasks (alert detection, geolocation, aggregation) can
+legitimately run for a very long time without writing anything, and a
+working service that looks dead is worse than a dead one noticed
+late.</p>
+</div>
+</div>
+<div id="leases" class="section level1">
+<h1>Operator guide: reading the runner leases</h1>
+<div id="from-the-shiny-app" class="section level2">
+<h2>From the Shiny app</h2>
+<p>The configuration page shows, in its <em>Status</em> section, a table
+with one row per runner <em>currently holding a lease</em>, wherever in
+the cluster it runs:</p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Runner</th>
+<th>Status</th>
+<th>Host</th>
+<th>Last seen</th>
+<th>Since</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>episomer database (<code>fs</code>)</td>
+<td>running</td>
+<td><code>machine-A (this machine)</code></td>
+<td>4 s ago</td>
+<td>2026-08-28 07:02 UTC</td>
+</tr>
+<tr class="even">
+<td>Data collection &amp; processing (<code>search.bluesky</code>)</td>
+<td>stale (no heartbeat for 8 min)</td>
+<td><code>machine-B</code></td>
+<td>22 min ago</td>
+<td>2026-08-28 07:05 UTC</td>
+</tr>
+<tr class="odd">
+<td>Alerts (<code>detect</code>)</td>
+<td>crashed here</td>
+<td><code>machine-A (this machine)</code></td>
+<td>3 min ago</td>
+<td>2026-08-28 06:58 UTC</td>
+</tr>
+</tbody>
+</table>
+<p>How to read it:</p>
+<ul>
+<li><strong>a runner with no row is free.</strong> Releasing a lease
+removes its file, so “nothing holds it” and “it has never been started”
+look the same here — which is what you want. The table answers <em>who
+is holding what</em>, not <em>what could be started</em>; the
+Running/Stopped labels above it answer that.</li>
+<li><strong><code>running</code></strong> — the holder renewed its lease
+less than one TTL ago. <em>Last seen</em> is the age of that renewal and
+should stay below <code>runner_heartbeat_span</code> most of the
+time.</li>
+<li><strong><code>stale (no heartbeat for …)</code></strong> — nobody
+has renewed this lease for longer than its TTL. The holder is presumed
+dead and any machine may now take the runner over. It usually means the
+machine named in <em>Host</em> was stopped brutally, is unreachable, or
+has become too slow to renew. Look at that machine before doing anything
+else.</li>
+<li><strong><code>crashed here</code></strong> — a stronger statement
+than <code>stale</code>, and a certainty rather than a presumption: the
+holder was a process of <em>this very machine</em> and the operating
+system says it is gone. It is reclaimable immediately, without waiting
+for the TTL. Restarting the service is the right move.</li>
+<li><strong><code>Host</code></strong> is the
+<code>EPISOMER_INSTANCE</code> of the holder, with
+<code>(this machine)</code> appended when it is the machine you are
+reading the app from.</li>
+<li><strong><code>Since</code></strong> is when this holder became the
+holder; it does not move when the lease is renewed. A long
+<em>Since</em> next to a short <em>Last seen</em> is exactly what a
+healthy runner looks like. It is shown in UTC so that it can be compared
+with the files and with the logs of the other machines.</li>
+</ul>
+<p>Two runners are deliberately kept out of that table, because they are
+internal plumbing rather than services a reader would recognise:
+<code>fs_mon</code>, the watchdog that keeps the episomer database
+alive, which would read as a second database next to it; and
+<code>search</code>, the parent lease of the collection.
+<code>search_loop()</code> claims <code>search</code> and then spends
+its life waiting for its workers, with no iteration left to renew
+anything, so that lease goes stale a few minutes after a perfectly
+healthy start. Its <code>search.&lt;network&gt;</code> children are the
+rows that say whether collection is actually happening, and they are the
+rows to trust.</p>
+</div>
+<div id="from-the-files" class="section level2">
+<h2>From the files</h2>
+<p>Everything the table shows comes from
+<code>&lt;data folder&gt;/runners/</code> on the database machine, and
+reading it by hand is often the fastest way to understand a
+situation:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> <span class="at">--time-style</span><span class="op">=</span>full-iso runners/</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">cat</span> runners/search.bluesky.json</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="dt">&quot;runner&quot;</span><span class="fu">:</span> <span class="st">&quot;search.bluesky&quot;</span><span class="fu">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="dt">&quot;service&quot;</span><span class="fu">:</span> <span class="st">&quot;search&quot;</span><span class="fu">,</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="dt">&quot;instance_id&quot;</span><span class="fu">:</span> <span class="st">&quot;7f3a1c2e9b&quot;</span><span class="fu">,</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="dt">&quot;host&quot;</span><span class="fu">:</span> <span class="st">&quot;machine-B&quot;</span><span class="fu">,</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="dt">&quot;pid&quot;</span><span class="fu">:</span> <span class="dv">41</span><span class="fu">,</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="dt">&quot;episomer_version&quot;</span><span class="fu">:</span> <span class="st">&quot;4.0.5&quot;</span><span class="fu">,</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="dt">&quot;claimed_at&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-08-28T07:05:11Z&quot;</span><span class="fu">,</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="dt">&quot;renewed_at&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-08-28T07:05:11Z&quot;</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Three things are worth knowing before drawing conclusions from
+it:</p>
+<ol style="list-style-type: decimal">
+<li><strong>the freshness of a lease is the file’s modification time,
+not anything inside the JSON.</strong> <code>renewed_at</code> is only
+rewritten when the whole file is rewritten, i.e. when the lease is
+claimed — renewing merely touches the file. This is on purpose: the
+modification time is produced by the single machine hosting the
+database, so no clock difference between the other machines can make a
+dead lease look alive. Use <code>ls -l</code> (or the <em>Last seen</em>
+column), never <code>renewed_at</code>.</li>
+<li><strong><code>instance_id</code> changes at every restart,
+<code>host</code> does not.</strong> <code>host</code> is the
+<code>EPISOMER_INSTANCE</code> value, i.e. the machine;
+<code>instance_id</code> identifies one <em>process</em>. Two lines with
+the same <code>host</code> and different <code>instance_id</code> are
+the same machine having restarted.</li>
+<li><strong><code>pid</code> is only meaningful on <code>host</code>
+itself</strong>, and only when the two are read together — which is what
+lets a crashed runner be detected instantly on its own machine rather
+than one TTL later.</li>
+</ol>
+<p><code>runners/old/</code> holds the leases that were released, named
+<code>&lt;runner&gt;.&lt;instance_id&gt;.json</code>, with their
+modification time as the release time. Nothing reads that folder; it is
+a trail left for you, and it is the place to look to answer “when did
+that machine hand the collection over?”.</p>
+</div>
+<div id="common-situations" class="section level2">
+<h2>Common situations</h2>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>What it means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A service refuses to start, naming another host</td>
+<td>That machine holds the lease and is alive</td>
+<td>Stop it there, or let it release the lease</td>
+</tr>
+<tr class="even">
+<td>Same, but naming <em>this</em> host</td>
+<td>Another process of this machine is registered</td>
+<td>The message names the PID to stop</td>
+</tr>
+<tr class="odd">
+<td>A row stays <code>stale</code> and nothing takes over</td>
+<td>No other machine is configured to run that runner</td>
+<td>Start it somewhere, or restart the machine named in
+<em>Host</em></td>
+</tr>
+<tr class="even">
+<td>A row is <code>stale</code> while the service is clearly
+working</td>
+<td>The service is silent for longer than its TTL</td>
+<td>Raise that TTL rather than lowering the heartbeat</td>
+</tr>
+<tr class="odd">
+<td>The app shows a service as running while its machine is off</td>
+<td>The lease has not expired yet</td>
+<td>Wait for the TTL; it is the failover latency</td>
+</tr>
+<tr class="even">
+<td><code>runners/</code> contains files but nothing is running</td>
+<td>Services stopped without releasing</td>
+<td>Normal after a crash; the files disappear when a new holder takes
+over</td>
+</tr>
+<tr class="odd">
+<td>Collection workers stop with <code>HTTP 500</code> and <em>could not
+write … permission denied</em></td>
+<td>The database cannot rewrite a lease: part of the data folder belongs
+to another user (often root, after a command run as root on the
+volume)</td>
+<td>Stop the services, give the data folder back to the user named in
+the message (<code>chown -R 1000:1000</code> by default;
+<code>fsGroup: 1000</code> on Kubernetes), restart <code>fs</code>
+first</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="related-documents" class="section level1">
+<h1>Related documents</h1>
+<ul>
+<li><em>episomer: user documentation</em> — the main document:
+installation on a single machine, the setup wizard, the Shiny app and
+the methodology.</li>
+<li><em>Add a new social media</em> — a developer-oriented vignette
+describing how to extend <code>{episomer}</code> to a social media
+platform it does not support yet.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

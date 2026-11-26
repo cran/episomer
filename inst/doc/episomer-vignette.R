@@ -45,6 +45,10 @@ knitr::include_graphics("https://raw.githubusercontent.com/EU-ECDC/episomer/main
 knitr::include_graphics("https://raw.githubusercontent.com/EU-ECDC/episomer/main/img/troubleshoot.png")
 
 ## ----eval=FALSE, echo=TRUE----------------------------------------------------
+# library(episomer)
+# setup("data_dir")
+
+## ----eval=FALSE, echo=TRUE----------------------------------------------------
 # install.packages(episomer)
 
 ## ----eval=FALSE, echo=TRUE----------------------------------------------------
@@ -55,29 +59,21 @@ knitr::include_graphics("https://raw.githubusercontent.com/EU-ECDC/episomer/main
 
 ## ----eval=FALSE, echo=TRUE----------------------------------------------------
 # library(episomer)
-# episomer_app("data_dir")
+# setup("data_dir")
 
 ## ----eval=FALSE, echo=TRUE----------------------------------------------------
 # library(episomer)
 # episomer_app("data_dir")
 
-## ----echo=FALSE, fig.cap="", out.width = '50%'--------------------------------
-knitr::include_graphics("https://raw.githubusercontent.com/EU-ECDC/episomer/main/img/run_tasks.png")
+## ----eval=FALSE, echo=TRUE----------------------------------------------------
+# library(episomer)
+# setup("data_dir")
 
 ## ----eval=FALSE, echo=TRUE----------------------------------------------------
 # library(episomer)
-# fs_loop("data_dir")
-
-## ----eval=FALSE, echo=TRUE----------------------------------------------------
-# library(episomer)
-# search_loop("data_dir")
-
-## ----eval=FALSE, echo=TRUE----------------------------------------------------
-# library(episomer)
-# detect_loop("data_dir")
-
-## ----echo=FALSE, fig.cap="", out.width = '50%'--------------------------------
-knitr::include_graphics("https://raw.githubusercontent.com/EU-ECDC/episomer/main/img/bluesky_authentication.png")
+# fs_loop("data_dir") # the embedded database
+# search_loop("data_dir") # post collection and processing
+# detect_loop("data_dir") # requirements and alert detection
 
 ## ----echo=FALSE, fig.cap="", out.width = '100%'-------------------------------
 knitr::include_graphics("https://raw.githubusercontent.com/EU-ECDC/episomer/main/img/topics.png")

@@ -1,6 +1,6 @@
 Package: episomer
 Title: Early Detection of Public Health Threats from Social Media Data
-Version: 3.0.35
+Version: 4.2.2
 Authors@R: c( 
      person(given = "Laura",
             family = "Espinosa",
@@ -64,17 +64,19 @@ License: EUPL
 URL: https://github.com/EU-ECDC/episomer
 BugReports: https://github.com/EU-ECDC/episomer/issues
 Encoding: UTF-8
-Imports: dplyr, curl, DT, emayili, future, httr, htmltools, jsonlite,
-        keyring, ggplot2, janitor, magrittr, parallel, plotly,
-        processx, readxl, rlang, rmarkdown, rnaturalearthdata,
-        openxlsx, shiny, stringr, stats, tibble, tools, utils, xtable,
-        httr2, lubridate, sf, cli
-RoxygenNote: 7.3.3
-Suggests: knitr, taskscheduleR, testthat (>= 3.0.0)
+Imports: dplyr, curl, crayon, DT, emayili, future, httr, htmltools,
+        urltools, jsonlite, keyring, ggplot2, janitor, magrittr,
+        parallel, plotly, processx, readxl, rlang, rmarkdown,
+        rnaturalearthdata, openxlsx, shiny, stringr, stats, tibble,
+        tools, utils, xtable, httr2, lubridate, sf, cli, askpass,
+        bit64, shinyjs, zip
+Suggests: knitr, taskscheduleR, testthat (>= 3.0.0), withr
 VignetteBuilder: knitr
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0
+RoxygenNote: 7.3.3
 NeedsCompilation: no
-Packaged: 2026-05-08 06:30:49 UTC; fod
+Packaged: 2026-11-26 12:30:55 UTC; yohann_mansiaux
 Author: Laura Espinosa [aut, fnd, cre] (ORCID:
     <https://orcid.org/0000-0003-0748-9657>, Project manager, author of
     the design and concept of the package, and package maintainer),
@@ -96,4 +98,4 @@ Author: Laura Espinosa [aut, fnd, cre] (ORCID:
   Yohann Mansiaux [ctb]
 Maintainer: Laura Espinosa <laura.espinosa@ecdc.europa.eu>
 Repository: CRAN
-Date/Publication: 2026-05-08 10:50:02 UTC
+Date/Publication: 2026-11-26 14:50:02 UTC
