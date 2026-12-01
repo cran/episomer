@@ -1,6 +1,6 @@
 Package: episomer
 Title: Early Detection of Public Health Threats from Social Media Data
-Version: 4.2.2
+Version: 4.2.3
 Authors@R: c( 
      person(given = "Laura",
             family = "Espinosa",
@@ -76,7 +76,7 @@ Config/testthat/edition: 3
 Config/roxygen2/version: 8.0.0
 RoxygenNote: 7.3.3
 NeedsCompilation: no
-Packaged: 2026-11-26 12:30:55 UTC; yohann_mansiaux
+Packaged: 2026-11-30 15:57:36 UTC; yohann_mansiaux
 Author: Laura Espinosa [aut, fnd, cre] (ORCID:
     <https://orcid.org/0000-0003-0748-9657>, Project manager, author of
     the design and concept of the package, and package maintainer),
@@ -98,4 +98,4 @@ Author: Laura Espinosa [aut, fnd, cre] (ORCID:
   Yohann Mansiaux [ctb]
 Maintainer: Laura Espinosa <laura.espinosa@ecdc.europa.eu>
 Repository: CRAN
-Date/Publication: 2026-11-26 14:50:02 UTC
+Date/Publication: 2026-12-01 08:20:11 UTC

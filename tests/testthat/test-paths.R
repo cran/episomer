@@ -329,8 +329,9 @@ test_that("get_alert_file creates alert folders with correct structure", {
 test_that("get_alert_file handles multiple dates correctly", {
   local_conf(data_dir = withr::local_tempdir())
 
-  date1 <- as.POSIXct("2024-03-15", tz = "UTC")
-  date2 <- as.POSIXct("2025-12-31", tz = "UTC")
+  # get_alert_file formats in local time: build dates in local tz
+  date1 <- as.POSIXct("2024-03-15 12:00:00")
+  date2 <- as.POSIXct("2025-12-31 12:00:00")
 
   result1 <- get_alert_file(date1)
   result2 <- get_alert_file(date2)

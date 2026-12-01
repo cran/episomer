@@ -578,19 +578,3 @@ test_that("an offset written as a string is read back as an integer", {
 
   expect_equal(p$current_offset, 120L)
 })
-
-test_that("numeric seen ids are MANGLED by the parser", {
-  # KNOWN QUIRK, behaviour frozen here on purpose (roadmap T1-6).
-  # as.character() looks like it makes the ids safe whatever their type, but an 18-digit snowflake
-  # given as a number has already lost its low digits to the double it was stored in: the two
-  # distinct ids below come back as ONE AND THE SAME string, and neither is an id that exists.
-  # The de-duplication memory then stops matching the real ids and silently keeps the duplicates.
-  # The ids must be characters from end to end (same quirk as mastodon_id_lt, T1-4).
-  skip_on_os(c("mac"))
-
-  p <- sm_plan_parse_attributes_mastodon(
-    seen_ids = list(113456789012345678, 113456789012345677)
-  )
-
-  expect_equal(p$seen_ids, c("113456789012345680", "113456789012345680"))
-})

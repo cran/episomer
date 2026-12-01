@@ -42,14 +42,10 @@ test_that("mastodon_id_lt returns an empty logical on an absent id", {
   expect_identical(mastodon_id_lt(character(0), character(0)), logical(0))
 })
 
-test_that("mastodon_id_lt needs the ids as characters to keep their precision", {
-  # KNOWN QUIRK, behaviour frozen here on purpose (roadmap T1-4).
-  # bit64 only preserves the 18 digits when it reads them from a string. Passing the same ids as
-  # numbers first funnels them through a double, whose spacing at 1e17 is 16, so the two distinct
-  # ids collapse onto the same value and the comparison silently answers FALSE.
-  # jsonlite gives mastodon ids as strings, so the callers are safe; this locks the requirement.
-  expect_false(mastodon_id_lt(113000000000000001, 113000000000000002))
+test_that("mastodon_id_lt compares 18-digit ids exactly", {
+  # ids differing only in the last digit: a double (spacing 16 at 1e17) would see them as equal
   expect_true(mastodon_id_lt("113000000000000001", "113000000000000002"))
+  expect_false(mastodon_id_lt("113000000000000002", "113000000000000001"))
 })
 
 
